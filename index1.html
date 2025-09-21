@@ -1,0 +1,282 @@
+<!doctype html>
+
+<!--
+  Car Showcase Slider
+  Single-file HTML/CSS/JS carousel suitable for showcasing cars.
+  Features:
+    - Responsive full-width slider
+    - Autoplay with configurable interval
+    - Previous/Next buttons, keyboard navigation, swipe support
+    - Thumbnails (click to go to slide)
+    - Pause on hover / focus
+    - Accessible ARIA attributes
+    - Easy to customize images/titles/descriptions/specs
+
+  Usage: save as index.html and open in a browser.
+--><html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Car Showcase Slider</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#ef4444;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:linear-gradient(180deg,#071024 0%, #071026 60%);color:#e6eef8;display:flex;align-items:center;justify-content:center;padding:32px;
+    }.container{width:100%;max-width:1100px}
+
+/* slider layout */
+.slider{
+  position:relative;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(2,6,23,0.6);
+}
+
+.slides{
+  display:flex;transition:transform 600ms cubic-bezier(.2,.9,.3,1);will-change:transform;
+  touch-action:pan-y; /* allow horizontal swipe handling */
+}
+.slide{
+  min-width:100%;padding:28px;display:flex;gap:24px;align-items:center;justify-content:space-between;
+}
+
+.slide .media{flex:1;min-width:0}
+.slide img{width:100%;height:420px;object-fit:cover;border-radius:10px;display:block;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+
+.slide .meta{width:420px;flex-shrink:0}
+.meta h2{margin:0 0 8px;font-size:24px}
+.meta p.desc{margin:0 0 16px;color:var(--muted);line-height:1.4}
+
+.specs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+.spec{background:var(--glass);padding:10px;border-radius:8px;font-size:14px;color:#dbe9ff}
+
+/* controls */
+.control{position:absolute;top:50%;transform:translateY(-50%);background:rgba(5,10,20,0.6);border-radius:999px;width:44px;height:44px;border:none;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px)}
+.control:focus{outline:2px solid rgba(255,255,255,0.12)}
+.prev{left:12px}
+.next{right:12px}
+
+.dots{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px}
+.dot{width:10px;height:10px;border-radius:999px;background:rgba(255,255,255,0.12);cursor:pointer}
+.dot.active{background:var(--accent);box-shadow:0 4px 10px rgba(239,68,68,0.18)}
+
+/* thumbnails */
+.thumbs{display:flex;gap:10px;padding:14px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);overflow:auto}
+.thumb{width:120px;flex:0 0 120px;border-radius:8px;overflow:hidden;cursor:pointer;opacity:0.7;border:2px solid transparent}
+.thumb img{width:100%;height:70px;object-fit:cover;display:block}
+.thumb.active{opacity:1;border-color:var(--accent)}
+
+/* responsive */
+@media (max-width:900px){
+  .slide{flex-direction:column}
+  .slide img{height:260px}
+  .meta{width:100%}
+}
+
+/* small helper styles */
+.badge{display:inline-block;background:rgba(255,255,255,0.04);padding:6px 10px;border-radius:999px;font-size:13px;margin-bottom:10px;color:var(--muted)}
+.play-toggle{position:absolute;right:64px;top:12px;background:rgba(255,255,255,0.03);padding:6px;border-radius:8px;border:1px solid rgba(255,255,255,0.02);font-size:13px}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="slider" id="carousel">
+      <button class="play-toggle" id="playToggle" aria-pressed="false">Pause</button><div class="slides" id="slides" aria-live="polite">
+    <!-- Slide template: change images and text as needed -->
+    <section class="slide" data-index="0" aria-roledescription="slide" aria-label="Slide 1 of 4">
+      <div class="media">
+        <img src="https://images.unsplash.com/photo-1549921296-3a8f8d4b9b7c?q=80&w=1600&auto=format&fit=crop&crop=entropy" alt="Red sports car front view">
+      </div>
+      <div class="meta">
+        <div class="badge">2023 • Sports • For Show</div>
+        <h2>Ferrari F8 Tributo</h2>
+        <p class="desc">A mid-engine V8 beast with flawless lines and blistering acceleration — perfect for shows and weekend drives.</p>
+        <div class="specs">
+          <div class="spec"><strong>0–100 km/h</strong><div>2.9s</div></div>
+          <div class="spec"><strong>Top Speed</strong><div>340 km/h</div></div>
+          <div class="spec"><strong>Power</strong><div>710 hp</div></div>
+          <div class="spec"><strong>Price</strong><div>~$300k</div></div>
+        </div>
+        <a href="#" class="cta" style="color:var(--accent);text-decoration:none;font-weight:600">Lihat detail →</a>
+      </div>
+    </section>
+
+    <section class="slide" data-index="1" aria-roledescription="slide" aria-label="Slide 2 of 4">
+      <div class="media">
+        <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1600&auto=format&fit=crop&crop=entropy" alt="Classic coupe parked">
+      </div>
+      <div class="meta">
+        <div class="badge">1967 • Classic • Restored</div>
+        <h2>Ford Mustang 1967</h2>
+        <p class="desc">A beautifully restored classic American muscle coupe — perfect for vintage car showcases.</p>
+        <div class="specs">
+          <div class="spec"><strong>Engine</strong><div>4.7L V8</div></div>
+          <div class="spec"><strong>Transmission</strong><div>Manual</div></div>
+          <div class="spec"><strong>Condition</strong><div>Showroom</div></div>
+          <div class="spec"><strong>Price</strong><div>Varies</div></div>
+        </div>
+        <a href="#" class="cta" style="color:var(--accent);text-decoration:none;font-weight:600">Lihat detail →</a>
+      </div>
+    </section>
+
+    <section class="slide" data-index="2" aria-roledescription="slide" aria-label="Slide 3 of 4">
+      <div class="media">
+        <img src="https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=1600&auto=format&fit=crop&crop=entropy" alt="Luxury sedan side view">
+      </div>
+      <div class="meta">
+        <div class="badge">2024 • Luxury • New</div>
+        <h2>Mercedes-Benz S-Class</h2>
+        <p class="desc">Flagship luxury sedan with cutting-edge tech and a serene cabin — ideal for VIP displays.</p>
+        <div class="specs">
+          <div class="spec"><strong>Seats</strong><div>5</div></div>
+          <div class="spec"><strong>Hybrid</strong><div>Available</div></div>
+          <div class="spec"><strong>Comfort</strong><div>Adaptive Suspension</div></div>
+          <div class="spec"><strong>Price</strong><div>~$120k</div></div>
+        </div>
+        <a href="#" class="cta" style="color:var(--accent);text-decoration:none;font-weight:600">Lihat detail →</a>
+      </div>
+    </section>
+
+    <section class="slide" data-index="3" aria-roledescription="slide" aria-label="Slide 4 of 4">
+      <div class="media">
+        <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=1600&auto=format&fit=crop&crop=entropy" alt="Electric sporty car angled">
+      </div>
+      <div class="meta">
+        <div class="badge">2025 • Electric • Concept</div>
+        <h2>Tesla Roadster (Concept)</h2>
+        <p class="desc">A concept electric rocket promising insane acceleration and a futuristic showpiece for exhibitions.</p>
+        <div class="specs">
+          <div class="spec"><strong>Range</strong><div>~1000 km (claimed)</div></div>
+          <div class="spec"><strong>0–100</strong><div>~1.9s</div></div>
+          <div class="spec"><strong>Drivetrain</strong><div>Tri-motor</div></div>
+          <div class="spec"><strong>Status</strong><div>Concept/Preorder</div></div>
+        </div>
+        <a href="#" class="cta" style="color:var(--accent);text-decoration:none;font-weight:600">Lihat detail →</a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- controls -->
+  <button class="control prev" id="prevBtn" aria-label="Previous slide">⟨</button>
+  <button class="control next" id="nextBtn" aria-label="Next slide">⟩</button>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <!-- thumbnails under slider -->
+  <div class="thumbs" id="thumbs" aria-hidden="false">
+    <div class="thumb" data-index="0"><img src="https://images.unsplash.com/photo-1549921296-3a8f8d4b9b7c?q=80&w=400&auto=format&fit=crop&crop=entropy" alt="Ferrari thumbnail"></div>
+    <div class="thumb" data-index="1"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=400&auto=format&fit=crop&crop=entropy" alt="Mustang thumbnail"></div>
+    <div class="thumb" data-index="2"><img src="https://images.unsplash.com/photo-1542362567-b07e54358753?q=80&w=400&auto=format&fit=crop&crop=entropy" alt="Mercedes thumbnail"></div>
+    <div class="thumb" data-index="3"><img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?q=80&w=400&auto=format&fit=crop&crop=entropy" alt="Tesla thumbnail"></div>
+  </div>
+
+</div>
+
+  </div>  <script>
+    (function(){
+      const slidesEl = document.getElementById('slides');
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const dotsEl = document.getElementById('dots');
+      const thumbsEl = document.getElementById('thumbs');
+      const playToggle = document.getElementById('playToggle');
+
+      let index = 0;
+      let autoplay = true;
+      const interval = 4500; // ms
+      let timer = null;
+
+      // build dots
+      slides.forEach((s,i)=>{
+        const d = document.createElement('div'); d.className='dot'; d.dataset.index=i; dotsEl.appendChild(d);
+      });
+
+      const dots = Array.from(dotsEl.children);
+      const thumbs = Array.from(thumbsEl.querySelectorAll('.thumb'));
+
+      function updateUI(){
+        slidesEl.style.transform = translateX(${-index*100}%);
+        dots.forEach((d,i)=>d.classList.toggle('active', i===index));
+        thumbs.forEach((t,i)=>t.classList.toggle('active', i===index));
+        // update aria
+        slides.forEach((s,i)=>s.setAttribute('aria-hidden', i===index ? 'false' : 'true'));
+      }
+
+      function goto(i){
+        index = (i + slides.length) % slides.length;
+        updateUI();
+      }
+
+      function next(){goto(index+1)}
+      function prev(){goto(index-1)}
+
+      // event listeners
+      nextBtn.addEventListener('click', ()=>{ next(); resetTimer(); });
+      prevBtn.addEventListener('click', ()=>{ prev(); resetTimer(); });
+
+      dots.forEach(d=>d.addEventListener('click', e=>{ goto(Number(e.currentTarget.dataset.index)); resetTimer(); }));
+      thumbs.forEach(t=>t.addEventListener('click', e=>{ goto(Number(e.currentTarget.dataset.index)); resetTimer(); }));
+
+      // keyboard navigation
+      document.addEventListener('keydown', e=>{
+        if(e.key === 'ArrowRight') { next(); resetTimer(); }
+        if(e.key === 'ArrowLeft') { prev(); resetTimer(); }
+      });
+
+      // autoplay
+      function startTimer(){ if(timer) clearInterval(timer); if(autoplay) timer = setInterval(next, interval); }
+      function stopTimer(){ if(timer) { clearInterval(timer); timer = null } }
+      function resetTimer(){ stopTimer(); startTimer(); }
+
+      // play toggle
+      playToggle.addEventListener('click', ()=>{
+        autoplay = !autoplay;
+        playToggle.textContent = autoplay ? 'Pause' : 'Play';
+        playToggle.setAttribute('aria-pressed', String(!autoplay));
+        if(autoplay) startTimer(); else stopTimer();
+      });
+
+      // pause on hover/focus
+      const carousel = document.getElementById('carousel');
+      carousel.addEventListener('mouseenter', ()=>{ stopTimer(); });
+      carousel.addEventListener('mouseleave', ()=>{ if(autoplay) startTimer(); });
+      carousel.addEventListener('focusin', ()=>{ stopTimer(); });
+      carousel.addEventListener('focusout', ()=>{ if(autoplay) startTimer(); });
+
+      // swipe support (pointer events)
+      let startX = 0, deltaX = 0, isDown = false;
+      slidesEl.addEventListener('pointerdown', (ev)=>{
+        isDown = true; startX = ev.clientX; slidesEl.style.transition = 'none';
+      });
+      window.addEventListener('pointermove', (ev)=>{
+        if(!isDown) return; deltaX = ev.clientX - startX; slidesEl.style.transform = translateX(${ -index*100 + (deltaX / slidesEl.clientWidth)*100 }%);
+      });
+      window.addEventListener('pointerup', ()=>{
+        if(!isDown) return; isDown=false; slidesEl.style.transition='transform 600ms cubic-bezier(.2,.9,.3,1)';
+        if(Math.abs(deltaX) > 60){ if(deltaX<0) next(); else prev(); }
+        else goto(index);
+        deltaX=0; resetTimer();
+      });
+
+      // lazy-load images: add loading="lazy" to images
+      document.querySelectorAll('.slide img').forEach(img=>img.setAttribute('loading','lazy'));
+
+      // initialize
+      goto(0);
+      startTimer();
+
+      // expose some helpers for debugging
+      window._carousel = { goto, next, prev, startTimer, stopTimer };
+    })();
+  </script></body>
+</html>
